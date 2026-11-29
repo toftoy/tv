@@ -11,6 +11,7 @@ import re
 import sys
 import time
 import unicodedata
+import urllib.parse
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -78,7 +79,24 @@ def category(slug, platform, max_pages):
 
 
 # ---------- Produktside: butikkpriser ----------
-def offers(pid):
+def shop_link(name, r, pid, title):
+    """Lenke som faktisk virker fra en vanlig nettleser (Prisjakts /go-to-shop-videresending gjør ikke det).
+    Testet 29.11.2026: Elkjøp og Obs har direkte produktlenker via varenummer, Power og NetOnNet har
+    søkesider. Butikker vi ikke kan sjekke (Cloudflare o.l.) får lenke til spillets side på Prisjakt."""
+    sku = str(r.get("shopOfferId") or "")
+    q = urllib.parse.quote(re.split(r"\s+\+\s+", base_title(title))[0])
+    if name == "Elkjøp" and sku.isdigit():
+        return f"https://www.elkjop.no/product/{sku}/{sku}", "direct"
+    if name == "Obs" and sku.isdigit():
+        return f"https://www.obs.no/p/{sku}", "direct"
+    if name == "Power":
+        return f"https://www.power.no/search/?q={q}", "search"
+    if name == "NetOnNet":
+        return f"https://www.netonnet.no/search?query={q}", "search"
+    return f"https://www.prisjakt.no/product.php?p={pid}", "prisjakt"
+
+
+def offers(pid, game_name):
     html = prisjakt.fetch(f"/product.php?p={pid}")
     t = prisjakt.flight(html)
     rows = prisjakt.find_obj(t, "offerRows")
@@ -98,7 +116,8 @@ def offers(pid):
         op = op.get("amount") if isinstance(op, dict) else None
         o = dict(price=p, before=op if op and op > p else None, shop=name,
                  member=r.get("priceType") == "MemberPrice", stock=r.get("stockStatus"),
-                 title=r.get("name"), url=prisjakt.shop_url(name, r))
+                 title=r.get("name"), sku=r.get("shopOfferId"))
+        o["url"], o["link"] = shop_link(name, r, pid, game_name)
         if r.get("shopId") in MAIN_SHOPS and (name not in shops or p < shops[name]["price"]):
             shops[name] = o
         if best_any is None or p < best_any["price"]:
@@ -212,7 +231,7 @@ def main():
     out, fails = [], 0
     for i, r in enumerate(cand):
         try:
-            d = offers(r["id"])
+            d = offers(r["id"], r["name"])
         except Exception as e:
             print("FEIL", r["id"], e, flush=True)
             fails += 1

@@ -53,7 +53,7 @@ svg.chart{width:100%;height:200px;background:var(--card);border:1px solid var(--
 .legend span{margin-right:12px;font-size:12px}
 .guide{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 20px 16px;max-width:900px}
 .guide h2{font-size:18px;margin-top:22px}
-a{color:var(--s1)}
+a{color:var(--s1)}a.plain{color:inherit;text-decoration:none}a.plain:hover{text-decoration:underline}
 .plots{display:grid;gap:16px}
 .plot{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
 .plot h2{font-size:16px;margin:0 0 2px}
@@ -127,6 +127,7 @@ a{color:var(--s1)}
 <li><b>Metacritic:</b> gjennomsnitt av anmelderkarakterer (0–100). Mangler for noen spill.</li>
 <li><b>Populær:</b> plassering på Prisjakts popularitetsliste for kategorien (1 = mest populær).</li>
 <li><b>Butikkene</b>: velg hvilke butikker som vises med «Butikk»-filteret (Elkjøp, Power, Obs, CDON, Platekompaniet, Coolshop, Komplett, NetOnNet, Proshop, Clas Ohlson). <s>Overstrøket</s> = oppgitt førpris. «M» = medlemspris (f.eks. Coop-medlem hos Obs). * = ikke på lager.</li>
+<li><b>Lenker:</b> Prisene er klikkbare. Elkjøp og Obs går direkte til spillet, Power og NetOnNet til butikkens søk etter spillet. For de andre butikkene går lenken til spillets side på Prisjakt, der du klikker deg videre til butikken.</li>
 <li><b>Billigst valgt</b>: laveste pris blant de valgte butikkene, helst med lager. Detaljvisningen viser også billigste butikk på hele Prisjakt (der finnes også mindre butikker og butikker i utlandet).</li>
 <li><b>Nå vs 60 d</b>: <span class="badge b-good">Lavpris</span> billigste pris nå er like lav som/lavere enn laveste pris de siste 60 dagene. <span class="badge b-warn">+x %</span> under 10 % over. <span class="badge b-bad">+x %</span> mer enn 10 % over.</li>
 <li><b>★ Ønskeliste:</b> klikk stjernen for å merke spill. Merkingen lagres bare i denne nettleseren.</li>
@@ -197,9 +198,10 @@ function verdict(g){
   if(g.cheap==null||!g.low60)return'<span class="muted">–</span>';
   const d=g.verdict;if(d<=0.001)return'<span class="badge b-good">Lavpris</span>';
   const t=`+${(d*100).toFixed(0)} %`;return d<0.1?`<span class="badge b-warn">${t}</span>`:`<span class="badge b-bad">${t}</span>`}
+const linkNote=(o,s)=>o.link==="direct"?'<span class="muted small">(direkte)</span>':o.link==="search"?`<span class="muted small">(søk hos ${esc(s)})</span>`:'<span class="muted small">(via Prisjakt – velg butikken der)</span>';
 function shopCell(g,s){const o=g.shops[s];if(!o)return'<span class="muted">–</span>';
   const best=o.price===g.cheap?" best":"",oos=o.stock&&o.stock!=="InStock";
-  return `<span class="${best}" ${oos?'title="Ikke på lager"':""}>${fmt(o.price)}${oos?"*":""}</span>${o.member?' <span class="chip" title="Medlemspris">M</span>':""}${o.before?`<br><s class="small">${fmt(o.before)}</s>`:""}`}
+  return `<a class="${best} plain" href="${esc(o.url)}" target="_blank" rel="noopener" ${oos?'title="Ikke på lager"':""}>${fmt(o.price)}${oos?"*":""}</a>${o.member?' <span class="chip" title="Medlemspris">M</span>':""}${o.before?`<br><s class="small">${fmt(o.before)}</s>`:""}`}
 const bestCell=g=>g.sel?`<b>${fmt(g.sel.price)}</b><br><span class="muted small">${esc(g.sel.shop).slice(0,16)}</span>`:"–";
 const lowCell=l=>l?`<span title="${esc(l.shop)} ${esc(l.date)}">${fmt(l.price)}</span><br><span class="muted small">${esc(l.shop).slice(0,14)}</span>`:"–";
 function players(g){const n=g.notes&&g.notes.sammen;const a=[];if(g.local_mp)a.push("Lokal flerspiller");if(g.online_mp)a.push("Nett");return a.join(" · ")}
@@ -220,7 +222,7 @@ function render(){
    <td class="num">${pegi(g.age)}</td><td class="num">${metaCell(g)}</td><td class="num muted">${g.orank}</td>${SHOPS.map(s=>`<td class="num">${shopCell(g,s)}</td>`).join("")}<td class="num">${bestCell(g)}</td>
    <td class="num">${lowCell(g.low30)}</td><td class="num">${lowCell(g.low90)}</td><td class="num">${lowCell(g.low365)}</td><td class="num">${verdict(g)}</td></tr>
    ${open.has(g.key)?`<tr class="detail"><td colspan="${11+SHOPS.length}">${detail(g)}</td></tr>`:""}`).join("")||'<tr><td colspan="20" class="muted">Ingen treff med disse filtrene.</td></tr>';
-  tb.querySelectorAll("tr.row").forEach(tr=>tr.onclick=e=>{if(e.target.closest("[data-star]"))return;const k=tr.dataset.k;open.has(k)?open.delete(k):open.add(k);if(!HIST)loadHist();render()});
+  tb.querySelectorAll("tr.row").forEach(tr=>tr.onclick=e=>{if(e.target.closest("[data-star],a"))return;const k=tr.dataset.k;open.has(k)?open.delete(k):open.add(k);if(!HIST)loadHist();render()});
   tb.querySelectorAll("[data-star]").forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.star;st.stars=st.stars.includes(k)?st.stars.filter(x=>x!==k):[...st.stars,k];save();render()});
   const nstar=st.stars.length?` · ${st.stars.length} på ønskelisten`:"";
   document.getElementById("meta").textContent=`${gs.length} av ${DATA.length} spill vises (PEGI ≤ 12) · oppdatert ${new Date(window.UPDATED).toLocaleString("nb-NO",{dateStyle:"short",timeStyle:"short"})}${nstar}`;
@@ -229,8 +231,8 @@ function detail(g){
   const n=g.notes||{};
   const others=(BYBASE.get(g.bkey)||[]).filter(x=>x!==g&&x.platform!==g.platform);
   const alt=others.map(o=>`<div>Finnes også til <b>${o.platform}</b>: ${esc(o.title)} – <b>${fmt(o.cheap)} kr</b> ${o.cheap!=null&&g.cheap!=null?(o.cheap<g.cheap?`<span class="good">(${fmt(g.cheap-o.cheap)} kr billigere)</span>`:`<span class="muted">(${fmt(o.cheap-g.cheap)} kr dyrere)</span>`):""}</div>`).join("");
-  const shops=SHOPS.filter(s=>g.shops[s]).map(s=>{const o=g.shops[s];return `<div><b>${s}</b>: <a href="${esc(o.url)}" target="_blank" rel="noopener">${fmt(o.price)} kr</a>${o.member?" (medlem)":""}${o.before?` <s>${fmt(o.before)}</s>`:""}${o.stock&&o.stock!=="InStock"?' <span class="warn small">ikke på lager</span>':""}<br><span class="muted small">${esc(o.title)}</span></div>`});
-  if(g.best&&!SHOPS.includes(g.best.shop))shops.unshift(`<div><b>${esc(g.best.shop)}</b> (billigst på Prisjakt): <a href="${esc(g.best.url)}" target="_blank" rel="noopener">${fmt(g.best.price)} kr</a><br><span class="muted small">${esc(g.best.title)}</span></div>`);
+  const shops=SHOPS.filter(s=>g.shops[s]).map(s=>{const o=g.shops[s];return `<div><b>${s}</b>: <a href="${esc(o.url)}" target="_blank" rel="noopener">${fmt(o.price)} kr</a> ${linkNote(o,s)}${o.member?" (medlem)":""}${o.before?` <s>${fmt(o.before)}</s>`:""}${o.stock&&o.stock!=="InStock"?' <span class="warn small">ikke på lager</span>':""}<br><span class="muted small">${esc(o.title)}</span></div>`});
+  if(g.best&&!SHOPS.includes(g.best.shop))shops.unshift(`<div><b>${esc(g.best.shop)}</b> (billigst på Prisjakt): <a href="${esc(g.best.url)}" target="_blank" rel="noopener">${fmt(g.best.price)} kr</a> ${linkNote(g.best,g.best.shop)}<br><span class="muted small">${esc(g.best.title)}</span></div>`);
   return `<div class="dgrid"><img loading="lazy" alt="${esc(g.title)}" src="${esc(g.img||"")}" onerror="this.style.display='none'"><div>
    <h3 style="margin:0 0 4px"><a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.name)}</a></h3>
    <div class="muted small">${esc(g.publisher||"")}${g.year?" · "+esc(g.year):""}${g.series?" · serie: "+esc(g.series):""} · ${g.n_offers} tilbud på Prisjakt${g.user_rating?` · brukere ${(+g.user_rating).toFixed(1)}/5 (${g.user_count})`:""}${g.meta?` · <a href="${esc(g.meta.url)}" target="_blank" rel="noopener">Metacritic ${g.meta.score}</a>${g.meta.count?` (${g.meta.count} anm.)`:""}`:""}</div>
