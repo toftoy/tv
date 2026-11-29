@@ -9,7 +9,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: [main]
-    paths: ["site/**", "scraper/**", "config.json", "stand_notes.json", "vesa.json"]
+    paths: ["site/**", "scraper/**", "config.json", "spill_config.json", "stand_notes.json", "vesa.json"]
 
 permissions:
   contents: write
@@ -42,6 +42,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python scraper/run.py
+      - name: Hent spillpriser (Switch 2)
+        if: github.event_name != 'push'
+        continue-on-error: true   # en feil her skal ikke stoppe TV-dataene
+        timeout-minutes: 30
+        run: python scraper/spill.py
       - name: Lagre data
         if: github.event_name != 'push'
         run: |

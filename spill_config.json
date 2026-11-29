@@ -1,0 +1,238 @@
+{
+  "max_age": 12,
+  "switch1_pages": 5,
+  "shops": {
+    "Elkjøp": 324,
+    "Power": 30366,
+    "Obs": 23430,
+    "CDON": 9738,
+    "Platekompaniet": 10434,
+    "Coolshop": 11424,
+    "Komplett": 9782,
+    "NetOnNet": 10626,
+    "Proshop": 16091,
+    "Clas Ohlson": 11215
+  },
+  "default_shops": [
+    "Elkjøp",
+    "Power",
+    "Obs",
+    "CDON",
+    "Platekompaniet",
+    "Coolshop"
+  ],
+  "skip_regex": "amiibo|guide book|strategiguide|soundtrack|\\bvinyl\\b|code in a box|nedlastingskode|gavekort",
+  "metacritic_slugs": {},
+  "notes": {
+    "Mario Kart World": {
+      "lesing": "lite",
+      "sammen": "Opptil 4 på én konsoll",
+      "tekst": "Styrehjelp og automatisk gass gjør at også de yngste henger med. Fri utforsking uten tidspress."
+    },
+    "Mario Kart 8 Deluxe": {
+      "lesing": "lite",
+      "sammen": "Opptil 4 på én konsoll",
+      "tekst": "Klassikeren – billigere enn World og fortsatt kjempemoro. Styrehjelp for de minste."
+    },
+    "Donkey Kong Bananza": {
+      "lesing": "litt",
+      "sammen": "2 spillere (den andre hjelper til som Pauline)",
+      "tekst": "3D-plattform der du slår deg gjennom alt. Litt krevende for 7-åringer alene – fint med en hjelper."
+    },
+    "Super Mario Bros. Wonder": {
+      "lesing": "lite",
+      "sammen": "Opptil 4 på én konsoll",
+      "tekst": "2D-Mario. Velg Yoshi eller Nabbit for et lettere spill uten skade. Perfekt for søsken."
+    },
+    "Super Mario Party Jamboree": {
+      "lesing": "litt",
+      "sammen": "Opptil 4 på én konsoll",
+      "tekst": "Brettspill med minispill. Best når hele familien spiller. Noen minispill bruker bevegelseskontroll."
+    },
+    "Kirby and the Forgotten Land": {
+      "lesing": "lite",
+      "sammen": "2 på én konsoll",
+      "tekst": "Snill 3D-plattform og et av de beste førstespillene. Spiller to kan være Bandana Waddle Dee."
+    },
+    "Kirby Air Riders": {
+      "lesing": "lite",
+      "sammen": "Opptil 4 på én konsoll",
+      "tekst": "Enkle kontroller og kort vei til moroa. Kaotisk og morsomt i flokk."
+    },
+    "Animal Crossing": {
+      "lesing": "en del",
+      "sammen": "Opptil 4 på én konsoll (følgerkamera)",
+      "tekst": "Rolig øyliv uten mulighet til å tape. Mye tekst – best fra ca. 8 år, eller med voksen som leser."
+    },
+    "Pokémon Pokopia": {
+      "lesing": "en del",
+      "sammen": "Mest for én spiller",
+      "tekst": "Koselig byggespill i Pokémon-verden. Krever en del lesing."
+    },
+    "Pokemon Legends Z-A": {
+      "lesing": "mye",
+      "sammen": "Én spiller",
+      "tekst": "Pokémon-eventyr med sanntidskamp. Mye tekst – passer best for 9–11 år."
+    },
+    "Nintendo Switch Sports": {
+      "lesing": "lite",
+      "sammen": "Opptil 4 på én konsoll",
+      "tekst": "Bevegelsesspill (bowling, tennis m.m.). Ingen forkunnskaper trengs – fint for blandede aldre."
+    },
+    "Super Mario Odyssey": {
+      "lesing": "litt",
+      "sammen": "2 på én konsoll (Cappy-hjelper)",
+      "tekst": "3D-Mario med åpne verdener. Assistmodus gjør det lettere."
+    },
+    "Super Mario Galaxy": {
+      "lesing": "litt",
+      "sammen": "2 på én konsoll (hjelper samler stjernebiter)",
+      "tekst": "To klassiske 3D-Mario-spill i én pakke."
+    },
+    "Luigi's Mansion 3": {
+      "lesing": "litt",
+      "sammen": "2 på én konsoll (Gooigi)",
+      "tekst": "Litt skummelt på en morsom måte. Fint å spille sammen – spiller to er Gooigi."
+    },
+    "Luigi's Mansion 2": {
+      "lesing": "litt",
+      "sammen": "Én spiller i historien",
+      "tekst": "Spøkelsesjakt – snillere skrekk. Vanskeligere enn treeren."
+    },
+    "Minecraft": {
+      "lesing": "litt",
+      "sammen": "Opptil 4 på én konsoll (delt skjerm)",
+      "tekst": "Bygg og utforsk. Kreativ modus uten fiender for de yngste."
+    },
+    "Minecraft Dungeons": {
+      "lesing": "lite",
+      "sammen": "Opptil 4 på én konsoll",
+      "tekst": "Enkel actionrollespill-variant av Minecraft, fint å spille sammen."
+    },
+    "Splatoon": {
+      "lesing": "litt",
+      "sammen": "Varierer",
+      "tekst": "Blekk-action uten blod. Nettspill krever Nintendo Switch Online."
+    },
+    "Just Dance": {
+      "lesing": "ingen",
+      "sammen": "Opptil 6",
+      "tekst": "Dans foran TV-en. Krever ikke lesing – gøy på tvers av aldre."
+    },
+    "The Legend of Zelda: Echoes of Wisdom": {
+      "lesing": "en del",
+      "sammen": "Én spiller",
+      "tekst": "Snillere Zelda med gåter og kreativ problemløsning. Fint for 8–11 år."
+    },
+    "The Legend of Zelda: Link's Awakening": {
+      "lesing": "en del",
+      "sammen": "Én spiller",
+      "tekst": "Søt og oversiktlig Zelda med mange gåter."
+    },
+    "The Legend of Zelda: Breath of the Wild": {
+      "lesing": "mye",
+      "sammen": "Én spiller",
+      "tekst": "PEGI 12. Stort og fritt eventyr – fantastisk, men best for de eldste (10–11+) eller med voksen."
+    },
+    "The Legend of Zelda: Tears of the Kingdom": {
+      "lesing": "mye",
+      "sammen": "Én spiller",
+      "tekst": "PEGI 12. Enda større enn Breath of the Wild, med bygging. For de eldste."
+    },
+    "Super Smash Bros. Ultimate": {
+      "lesing": "lite",
+      "sammen": "Opptil 8 på én konsoll",
+      "tekst": "PEGI 12 for tegneserievold. Ekstremt populært slåssespill blant 9–12-åringer."
+    },
+    "Tomodachi Life": {
+      "lesing": "mye",
+      "sammen": "Én spiller",
+      "tekst": "Tullete livssimulator med Mii-figurer. Mye tekst."
+    },
+    "Yoshi": {
+      "lesing": "lite",
+      "sammen": "2 på én konsoll",
+      "tekst": "Snill og fargerik plattform – blant de letteste Nintendo-spillene."
+    },
+    "It Takes Two": {
+      "lesing": "litt",
+      "sammen": "Må spilles av 2 (delt skjerm)",
+      "tekst": "PEGI 12. Kreativt samarbeidsspill, men temaet (skilsmisse) og vanskelighetsgrad passer best for 10+ sammen med voksen."
+    },
+    "Split Fiction": {
+      "lesing": "litt",
+      "sammen": "Må spilles av 2",
+      "tekst": "Samarbeidsspill fra samme studio som It Takes Two. Sjekk aldersgrensen."
+    },
+    "EA Sports FC": {
+      "lesing": "litt",
+      "sammen": "Opptil 4 på én konsoll",
+      "tekst": "Fotball. Årlig utgave – fjorårets er ofte mye billigere og nesten like bra."
+    },
+    "Rayman": {
+      "lesing": "lite",
+      "sammen": "Opptil 4 på én konsoll",
+      "tekst": "Plattformspill med samarbeid."
+    },
+    "Hogwarts Legacy": {
+      "lesing": "mye",
+      "sammen": "Én spiller",
+      "tekst": "PEGI 12 (16 i noen land). Stort Harry Potter-eventyr for de eldste."
+    },
+    "Mario Party": {
+      "lesing": "litt",
+      "sammen": "Opptil 4 på én konsoll",
+      "tekst": "Brettspill med minispill for hele familien."
+    },
+    "Paper Mario": {
+      "lesing": "mye",
+      "sammen": "Én spiller",
+      "tekst": "Humoristisk rollespill. Mye tekst – passer for gode lesere."
+    },
+    "Princess Peach": {
+      "lesing": "litt",
+      "sammen": "2 på én konsoll",
+      "tekst": "Snill eventyr med mange forkledninger. Passer godt for 6–9 år."
+    },
+    "Pikmin": {
+      "lesing": "litt",
+      "sammen": "2 på én konsoll",
+      "tekst": "Strategi light: led små planteskapninger. Pikmin 4 er veldig nybegynnervennlig."
+    },
+    "Captain Toad": {
+      "lesing": "lite",
+      "sammen": "2 på én konsoll",
+      "tekst": "Små gåte-dioramaer. Rolig tempo."
+    },
+    "LEGO": {
+      "lesing": "lite",
+      "sammen": "2 på én konsoll",
+      "tekst": "LEGO-spill er laget for samarbeid med søsken/voksen og kan ikke tapes."
+    },
+    "Overcooked": {
+      "lesing": "lite",
+      "sammen": "Opptil 4 på én konsoll",
+      "tekst": "Kaotisk matlaging i lag. Morsomt, men stressende for de minste."
+    },
+    "Mario & Luigi": {
+      "lesing": "mye",
+      "sammen": "Én spiller",
+      "tekst": "Rollespill med mye tekst."
+    },
+    "Mario Tennis": {
+      "lesing": "lite",
+      "sammen": "Opptil 4 på én konsoll",
+      "tekst": "Tennis med Mario-figurer."
+    },
+    "Metroid": {
+      "lesing": "litt",
+      "sammen": "Én spiller",
+      "tekst": "PEGI 12. Krevende sci-fi-action – for de eldste."
+    },
+    "Nintendo Switch Sports Resort": {
+      "lesing": "lite",
+      "sammen": "Opptil 4 på én konsoll",
+      "tekst": "Bevegelsesspill – passer på tvers av aldre."
+    }
+  }
+}

@@ -32,3 +32,10 @@ Du får bare varsel én gang per butikk og pris – nytt varsel kommer først hv
 ## Begrensninger
 - «Laveste pris» er laveste hos *noen* butikk på Prisjakt (også små nettbutikker/markedsplasser). Historikk per butikk bygges opp fra start-datoen.
 - Prisjakts produktsider viser ca. 3 måneders historikk; 365-dagerstallet blir komplett etter hvert som data samles.
+
+## Spill-prisvakt (Nintendo Switch 2)
+- **Side:** https://toftoy.github.io/tv/spill.html
+- `scraper/spill.py` henter alle Switch 2-spill og de ~220 mest populære Switch-spillene (virker på Switch 2) fra Prisjakt, med PEGI-alder ≤ 12, sjanger og flerspiller, priser hos Elkjøp/Power/Komplett + billigste butikk med lager, to års markedshistorikk og Metacritic-karakter.
+- `spill_config.json`: maks alder, antall Switch-sider, Metacritic-slug-overstyringer og korte notater (lesing/samspill) per spill.
+- Data: `data/spill/products.json`, `data/spill/history.json`, `data/spill/metacritic.json` (hurtiglager, sjekkes på nytt etter 7/30 dager).
+- Kjører i samme workflow som TV-prisene, men en feil her stopper ikke TV-dataene.
