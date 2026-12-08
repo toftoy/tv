@@ -38,4 +38,4 @@ Du får bare varsel én gang per butikk og pris – nytt varsel kommer først hv
 - `scraper/spill.py` henter alle Switch 2-spill og de ~220 mest populære Switch-spillene (virker på Switch 2) fra Prisjakt, med PEGI-alder ≤ 12, sjanger og flerspiller, priser hos Elkjøp/Power/Komplett + billigste butikk med lager, to års markedshistorikk og Metacritic-karakter.
 - `spill_config.json`: maks alder, antall Switch-sider, Metacritic-slug-overstyringer og korte notater (lesing/samspill) per spill.
 - Data: `data/spill/products.json`, `data/spill/history.json`, `data/spill/metacritic.json` (hurtiglager, sjekkes på nytt etter 7/30 dager).
-- Kjører i samme workflow som TV-prisene, men en feil her stopper ikke TV-dataene.
+- Kjører i egen workflow (`.github/workflows/spill.yml`, «Oppdater spillpriser») hver tredje time, uavhengig av TV-prisene.

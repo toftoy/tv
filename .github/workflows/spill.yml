@@ -1,0 +1,64 @@
+name: Oppdater spillpriser
+
+on:
+  schedule:
+    # Hver tredje time (GitHub forsinker/hopper ofte over planlagte kjøringer, så mange tidspunkter gir ferskere data)
+    - cron: "23 1,4,7,10,13,16,19,22 * * *"
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ["site/spill.html", "scraper/spill.py", "scraper/prisjakt.py", "spill_config.json", ".github/workflows/spill.yml"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update   # samme gruppe som TV-workflowen, så de aldri skriver data samtidig
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Hent spillpriser (Switch 2)
+        if: github.event_name != 'push'
+        run: python scraper/spill.py
+      - name: Lagre data
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "spill-prisvakt"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/spill
+          git diff --cached --quiet || git commit -m "Spillpriser $(date -u +%Y-%m-%dT%H:%MZ)"
+          ok=0
+          for i in 1 2 3; do git pull --rebase -X theirs origin main && git push && ok=1 && break; sleep 5; done
+          [ "$ok" = 1 ] || { echo "Klarte ikke lagre data"; exit 1; }
+      - name: Bygg nettside
+        run: |
+          git pull --ff-only origin main || true
+          mkdir -p _site
+          cp -r site/* _site/
+          cp -r data _site/data
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: update
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
