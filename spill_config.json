@@ -273,5 +273,18 @@
       "sammen": "Opptil 4 på én konsoll",
       "tekst": "Bevegelsesspill – passer på tvers av aldre."
     }
-  }
+  },
+  "campaigns": [
+    {
+      "shop": "Power",
+      "from": "2026-12-10",
+      "to": "2026-12-13",
+      "discount": 0.2,
+      "label": "DNB Supertilbud",
+      "short": "DNB −20 %",
+      "who": "DNB-programkunder: vis og betal med bankkort eller kredittkort fra DNB (i nettbutikken med rabattkoden DNBSUPER39).",
+      "terms": "Gjelder i alle Power-butikker og på power.no, også allerede nedsatte varer. Unntatt: spillkonsoller, iPhone Duo, iPad og kjøkken. Gjelder ikke gavekort, varer allerede i bestilling, eller sammen med andre rabattavtaler. Rabatten gis ikke i etterkant.",
+      "source": "https://www.dnb.no/kundeprogram/fordeler/supertilbud/manedens-tilbud"
+    }
+  ]
 }

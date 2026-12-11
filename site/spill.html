@@ -63,6 +63,9 @@ a{color:var(--s1)}a.plain{color:inherit;text-decoration:none}a.plain:hover{text-
 #tip{position:fixed;pointer-events:none;z-index:50;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-width:280px}
 .star{cursor:pointer;font-size:16px;color:var(--muted);background:none;border:0;padding:0 2px}
 .star.on{color:#eab308}
+.camp{background:var(--warnbg);border:1px solid var(--warn);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.camp b.t{color:var(--warn)}
+.camptag{display:inline-block;font-size:11px;font-weight:700;padding:0 5px;border-radius:4px;background:var(--warn);color:var(--card);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -82,6 +85,7 @@ a{color:var(--s1)}a.plain{color:inherit;text-decoration:none}a.plain:hover{text-
     <div class="group"><label><input type="checkbox" id="f-star"> Bare ønskeliste ★</label></div>
     <div class="group"><input type="search" id="f-q" placeholder="Søk, f.eks. Mario, Kirby"></div>
   </div>
+<div id="camp" class="camp" hidden></div>
 <section id="tab-list">
   <div class="tablewrap"><table>
     <thead><tr id="thr">
@@ -130,6 +134,7 @@ a{color:var(--s1)}a.plain{color:inherit;text-decoration:none}a.plain:hover{text-
 <li><b>Lenker:</b> Prisene er klikkbare. Elkjøp og Obs går direkte til spillet, Power og NetOnNet til butikkens søk etter spillet. For de andre butikkene går lenken til spillets side på Prisjakt, der du klikker deg videre til butikken.</li>
 <li><b>Billigst valgt</b>: laveste pris blant de valgte butikkene, helst med lager. Detaljvisningen viser også billigste butikk på hele Prisjakt (der finnes også mindre butikker og butikker i utlandet).</li>
 <li><b>Nå vs 60 d</b>: <span class="badge b-good">Lavpris</span> billigste pris nå er like lav som/lavere enn laveste pris de siste 60 dagene. <span class="badge b-warn">+x %</span> under 10 % over. <span class="badge b-bad">+x %</span> mer enn 10 % over.</li>
+<li><b>Kampanjer:</b> Når en kampanje som DNB Supertilbud pågår, vises den i et gult felt øverst, og butikkens priser regnes med rabatten (merket f.eks. «DNB −20 %», med ordinær pris overstrøket). Slå av avkrysningen i feltet hvis du ikke har kortet.</li>
 <li><b>Varsler på e-post:</b> Når et populært barnespill (topp 60 på Prisjakt, Metacritic ≥ 75) eller et spill på overvåkingslisten i <code>spill_config.json</code> får laveste pris siste 60 dager og minst 8 % under vanlig pris hos en av de seks standardbutikkene (med lager), opprettes en GitHub-issue med etiketten «spillvarsel», og GitHub sender e-post. Samme pris varsles bare én gang.</li>
 <li><b>★ Ønskeliste:</b> klikk stjernen for å merke spill. Merkingen lagres bare i denne nettleseren.</li>
 </ul>
@@ -155,12 +160,28 @@ function prep(){
   DATA.sort((a,b)=>(a.platform===b.platform?a.rank-b.rank:a.platform==="Switch 2"?-1:1));
   DATA.forEach((g,i)=>g.orank=i+1);
 }
+// ---------- Kampanjer (f.eks. DNB Supertilbud hos Power) ----------
+let CAMPS=[];
+const osloToday=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Oslo"});
+const activeCamp=shop=>CAMPS.find(c=>c.shop===shop&&c.from<=osloToday()&&osloToday()<=c.to);
+const useCamp=()=>st.camp!==false;
+const ep=o=>{if(!o)return null;const c=useCamp()&&activeCamp(o.shop);return c?Math.round(o.price*(1-c.discount)):o.price};
+const dm=d=>d.slice(8,10).replace(/^0/,"")+"."+d.slice(5,7).replace(/^0/,"")+".";
+function campBanner(){
+  const el=document.getElementById("camp"),act=CAMPS.filter(c=>activeCamp(c.shop));
+  if(!act.length){el.hidden=true;return}
+  el.hidden=false;
+  el.innerHTML=act.map(c=>`<div><b class="t">${esc(c.label)} hos ${esc(c.shop)}: ${Math.round(c.discount*100)} % rabatt ${dm(c.from)}–${dm(c.to)}</b> (t.o.m. ${["søndag","mandag","tirsdag","onsdag","torsdag","fredag","lørdag"][new Date(c.to+"T12:00").getDay()]})<br>
+   <span class="small">${esc(c.who)} ${esc(c.terms)} <a href="${esc(c.source)}" target="_blank" rel="noopener">Vilkår hos DNB</a></span></div>`).join("")
+   +`<label class="small" style="display:inline-block;margin-top:6px"><input type="checkbox" id="f-camp" ${useCamp()?"checked":""}> Regn med kampanjeprisen i tabellen, «Billigst valgt» og plottene</label>`;
+  document.getElementById("f-camp").onchange=e=>{st.camp=e.target.checked;save();render()};
+}
 function recalc(){
   for(const g of DATA){
     const os=SHOPS.map(s=>g.shops[s]).filter(Boolean);
     const inst=os.filter(o=>o.stock==="InStock");
-    const pick=(inst.length?inst:os).sort((a,b)=>a.price-b.price)[0]||null;
-    g.sel=pick;g.cheap=pick?pick.price:null;
+    const pick=(inst.length?inst:os).sort((a,b)=>ep(a)-ep(b))[0]||null;
+    g.sel=pick;g.cheap=pick?ep(pick):null;
     g.verdict=g.cheap!=null&&g.low60?(g.cheap-g.low60.price)/g.low60.price:9;
   }
 }
@@ -201,9 +222,10 @@ function verdict(g){
   const t=`+${(d*100).toFixed(0)} %`;return d<0.1?`<span class="badge b-warn">${t}</span>`:`<span class="badge b-bad">${t}</span>`}
 const linkNote=(o,s)=>o.link==="direct"?'<span class="muted small">(direkte)</span>':o.link==="search"?`<span class="muted small">(søk hos ${esc(s)})</span>`:'<span class="muted small">(via Prisjakt – velg butikken der)</span>';
 function shopCell(g,s){const o=g.shops[s];if(!o)return'<span class="muted">–</span>';
-  const best=o.price===g.cheap?" best":"",oos=o.stock&&o.stock!=="InStock";
-  return `<a class="${best} plain" href="${esc(o.url)}" target="_blank" rel="noopener" ${oos?'title="Ikke på lager"':""}>${fmt(o.price)}${oos?"*":""}</a>${o.member?' <span class="chip" title="Medlemspris">M</span>':""}${o.before?`<br><s class="small">${fmt(o.before)}</s>`:""}`}
-const bestCell=g=>g.sel?`<b>${fmt(g.sel.price)}</b><br><span class="muted small">${esc(g.sel.shop).slice(0,16)}</span>`:"–";
+  const p=ep(o),c=p!==o.price&&activeCamp(s);
+  const best=p===g.cheap?" best":"",oos=o.stock&&o.stock!=="InStock";
+  return `<a class="${best} plain" href="${esc(o.url)}" target="_blank" rel="noopener" ${oos?'title="Ikke på lager"':""}>${fmt(p)}${oos?"*":""}</a>${o.member?' <span class="chip" title="Medlemspris">M</span>':""}${c?`<br><span class="camptag" title="${esc(c.label)}">${esc(c.short)}</span> <s class="small">${fmt(o.price)}</s>`:o.before?`<br><s class="small">${fmt(o.before)}</s>`:""}`}
+const bestCell=g=>g.sel?`<b>${fmt(ep(g.sel))}</b><br><span class="muted small">${esc(g.sel.shop).slice(0,16)}${ep(g.sel)!==g.sel.price?' <span class="camptag">DNB</span>':""}</span>`:"–";
 const lowCell=l=>l?`<span title="${esc(l.shop)} ${esc(l.date)}">${fmt(l.price)}</span><br><span class="muted small">${esc(l.shop).slice(0,14)}</span>`:"–";
 function players(g){const n=g.notes&&g.notes.sammen;const a=[];if(g.local_mp)a.push("Lokal flerspiller");if(g.online_mp)a.push("Nett");return a.join(" · ")}
 function filtered(){
@@ -212,7 +234,7 @@ function filtered(){
     &&(!st.genre||(g.genre||[]).includes(st.genre))&&(!q||(g.name+" "+(g.series||"")+" "+(g.publisher||"")).toLowerCase().includes(q))
     &&(!st.low||g.verdict<=0.001)&&(!st.mp||g.local_mp)&&(!st.staronly||st.stars.includes(g.key)))}
 function render(){
-  SHOPS=ALLSHOPS.filter(s=>st.shops.includes(s));recalc();headers();
+  SHOPS=ALLSHOPS.filter(s=>st.shops.includes(s));campBanner();recalc();headers();
   let gs=filtered();
   gs.sort((a,b)=>{const x=val(a,sortK),y=val(b,sortK);return (x<y?-1:x>y?1:0)*sortDir});
   document.querySelectorAll("th[data-k]").forEach(th=>{th.classList.toggle("sorted",th.dataset.k===sortK);th.classList.toggle("up",th.dataset.k===sortK&&sortDir<0)});
@@ -232,7 +254,7 @@ function detail(g){
   const n=g.notes||{};
   const others=(BYBASE.get(g.bkey)||[]).filter(x=>x!==g&&x.platform!==g.platform);
   const alt=others.map(o=>`<div>Finnes også til <b>${o.platform}</b>: ${esc(o.title)} – <b>${fmt(o.cheap)} kr</b> ${o.cheap!=null&&g.cheap!=null?(o.cheap<g.cheap?`<span class="good">(${fmt(g.cheap-o.cheap)} kr billigere)</span>`:`<span class="muted">(${fmt(o.cheap-g.cheap)} kr dyrere)</span>`):""}</div>`).join("");
-  const shops=SHOPS.filter(s=>g.shops[s]).map(s=>{const o=g.shops[s];return `<div><b>${s}</b>: <a href="${esc(o.url)}" target="_blank" rel="noopener">${fmt(o.price)} kr</a> ${linkNote(o,s)}${o.member?" (medlem)":""}${o.before?` <s>${fmt(o.before)}</s>`:""}${o.stock&&o.stock!=="InStock"?' <span class="warn small">ikke på lager</span>':""}<br><span class="muted small">${esc(o.title)}</span></div>`});
+  const shops=SHOPS.filter(s=>g.shops[s]).map(s=>{const o=g.shops[s];const c=ep(o)!==o.price&&activeCamp(s);return `<div><b>${s}</b>: <a href="${esc(o.url)}" target="_blank" rel="noopener">${fmt(ep(o))} kr</a> ${c?`<span class="camptag">${esc(c.short)}</span> <span class="muted small">(ordinær ${fmt(o.price)} kr)</span> `:""}${linkNote(o,s)}${o.member?" (medlem)":""}${o.before?` <s>${fmt(o.before)}</s>`:""}${o.stock&&o.stock!=="InStock"?' <span class="warn small">ikke på lager</span>':""}<br><span class="muted small">${esc(o.title)}</span></div>`});
   if(g.best&&!SHOPS.includes(g.best.shop))shops.unshift(`<div><b>${esc(g.best.shop)}</b> (billigst på Prisjakt): <a href="${esc(g.best.url)}" target="_blank" rel="noopener">${fmt(g.best.price)} kr</a> ${linkNote(g.best,g.best.shop)}<br><span class="muted small">${esc(g.best.title)}</span></div>`);
   return `<div class="dgrid"><img loading="lazy" alt="${esc(g.title)}" src="${esc(g.img||"")}" onerror="this.style.display='none'"><div>
    <h3 style="margin:0 0 4px"><a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.name)}</a></h3>
@@ -314,7 +336,7 @@ function drawPlots(gs){
 async function loadHist(){try{HIST=await (await fetch("data/spill/history.json")).json()}catch(e){HIST={}}render()}
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on",x===b));for(const t of["list","plots","guide","help"])document.getElementById("tab-"+t).hidden=t!==b.dataset.tab;document.getElementById("filters").hidden=!["list","plots"].includes(b.dataset.tab);if(b.dataset.tab==="plots")render()});
 (async()=>{
-  try{const d=await (await fetch("data/spill/products.json")).json();DATA=d.products;window.UPDATED=d.updated;ALLSHOPS=d.shops||["Elkjøp","Power","Komplett"];window.DEFSHOPS=d.default_shops||ALLSHOPS;window.START=d.shop_history_since}catch(e){document.getElementById("meta").textContent="Klarte ikke laste data.";return}
+  try{const d=await (await fetch("data/spill/products.json")).json();DATA=d.products;window.UPDATED=d.updated;ALLSHOPS=d.shops||["Elkjøp","Power","Komplett"];window.DEFSHOPS=d.default_shops||ALLSHOPS;CAMPS=d.campaigns||[];window.START=d.shop_history_since}catch(e){document.getElementById("meta").textContent="Klarte ikke laste data.";return}
   prep();build();render();
 })();
 </script>

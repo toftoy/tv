@@ -299,7 +299,8 @@ def main():
         ))
     since = min((l[0][0][:10] for h in history.values() if isinstance(h, dict) for l in h.get("shops", {}).values() if l), default=TODAY)
     save("products.json", {"updated": NOW.isoformat(), "shop_history_since": since,
-                          "shops": list(CFG["shops"]), "default_shops": CFG.get("default_shops", list(CFG["shops"])), "products": out})
+                          "shops": list(CFG["shops"]), "default_shops": CFG.get("default_shops", list(CFG["shops"])),
+                          "campaigns": CFG.get("campaigns", []), "products": out})
     save("history.json", history)
     save("metacritic.json", mc)
     print(f"Ferdig: {len(out)} spill, {fails} feil", flush=True)
@@ -340,6 +341,20 @@ def watched(p, a):
     return None
 
 
+def active_campaign(shop):
+    """Kampanje (f.eks. DNB Supertilbud hos Power) som gjelder i dag, norsk tid."""
+    today = NOW.astimezone(__import__("zoneinfo").ZoneInfo("Europe/Oslo")).date().isoformat()
+    for c in CFG.get("campaigns", []):
+        if c["shop"] == shop and c["from"] <= today <= c["to"]:
+            return c
+    return None
+
+
+def effective(o):
+    c = active_campaign(o["shop"])
+    return round(o["price"] * (1 - c["discount"])) if c else o["price"]
+
+
 def alerts(products, history):
     a = CFG.get("alerts", {})
     if not a.get("enabled", True):
@@ -356,8 +371,9 @@ def alerts(products, history):
         offers = [o for s, o in p["shops"].items() if s in shops and o.get("stock") == "InStock"]
         if not offers:
             continue
-        o = min(offers, key=lambda x: x["price"])
-        price, k = o["price"], str(p["id"])
+        o = min(offers, key=effective)
+        price, k = effective(o), str(p["id"])
+        camp = active_campaign(o["shop"]) if price != o["price"] else None
         last = state.get(k)
         if last is not None and price > last * 1.03:
             state.pop(k)  # prisen har steget igjen: nytt varsel neste gang den faller
@@ -371,9 +387,12 @@ def alerts(products, history):
         typ = typical((history.get(k) or {}).get("market", []))
         if l60 and typ and price <= l60 and price <= typ * (1 - a.get("min_discount", 0.08)):
             why.append(f"laveste pris siste 60 dager, {round((1 - price / typ) * 100)} % under vanlig pris ({typ:.0f} kr)")
+        if why and camp:
+            why.append(f"med {camp['label']} ({round(camp['discount'] * 100)} % hos {o['shop']} t.o.m. {camp['to'][8:10]}.{camp['to'][5:7]}.; "
+                       f"ordinær pris {o['price']} kr)")
         if why:
             state[k] = price
-            hits.append((p, o, why, typ))
+            hits.append((p, dict(o, price=price), why, typ))
     save("alert_state.json", state)
     if not hits:
         print("Ingen nye spillvarsler", flush=True)
