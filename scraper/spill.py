@@ -79,6 +79,34 @@ def category(slug, platform, max_pages):
 
 
 # ---------- Produktside: butikkpriser ----------
+_REF = re.compile(r"^\$[0-9a-z]+:.*?offerRows:(\d+)((?::[^:]+)*)$")
+
+
+def _d(x):
+    """Prisjakt (React Server Components) kan sende "$undefined" eller henvisninger i stedet for objekter."""
+    return x if isinstance(x, dict) else {}
+
+
+def _resolve_refs(r, rows):
+    """Bytter ut henvisninger som "$90:props:children:0:props:offerRows:9:shop" med verdien de peker på
+    (samme butikk/pris som står fullt ut i en tidligere rad). Ukjente henvisninger blir None."""
+    if not isinstance(r, dict):
+        return r
+    out = {}
+    for k, v in r.items():
+        if isinstance(v, str) and v.startswith("$"):
+            m = _REF.match(v)
+            v = None
+            if m and int(m.group(1)) < len(rows):
+                v = rows[int(m.group(1))]
+                for part in m.group(2).split(":")[1:]:
+                    v = v.get(part) if isinstance(v, dict) else None
+                if isinstance(v, str) and v.startswith("$"):
+                    v = None
+        out[k] = v
+    return out
+
+
 def shop_link(name, r, pid, title):
     """Lenke som faktisk virker fra en vanlig nettleser (Prisjakts /go-to-shop-videresending gjør ikke det).
     Testet 29.11.2026: Elkjøp og Obs har direkte produktlenker via varenummer, Power og NetOnNet har
@@ -104,14 +132,15 @@ def offers(pid, game_name):
     ph = prisjakt.find_obj(t, "priceHistory")
     ph = ph[0] if ph and isinstance(ph[0], dict) else {}
     hist = [[x["date"], x["price"] / 100, x["shopName"]] for x in ph.get("historyItems", [])]
+    rows = [_resolve_refs(r, rows) for r in rows]
     shops, best, best_any = {}, None, None
     for r in rows:
         if not isinstance(r, dict) or r.get("condition") not in (None, "New"):
             continue
-        p = (r.get("price") or {}).get("amount")
+        p = _d(r.get("price")).get("amount")
         if p is None:
             continue
-        name = MAIN_SHOPS.get(r.get("shopId")) or (r.get("shop") or {}).get("name") or str(r.get("shopId"))
+        name = MAIN_SHOPS.get(r.get("shopId")) or _d(r.get("shop")).get("name") or str(r.get("shopId"))
         op = r.get("originalPrice")
         op = op.get("amount") if isinstance(op, dict) else None
         o = dict(price=p, before=op if op and op > p else None, shop=name,
