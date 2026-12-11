@@ -21,6 +21,45 @@
     "Platekompaniet",
     "Coolshop"
   ],
+  "alerts": {
+    "enabled": true,
+    "top_rank": 60,
+    "min_metacritic": 75,
+    "min_discount": 0.08,
+    "site_url": "https://toftoy.github.io/tv/spill.html",
+    "watch": [
+      {
+        "contains": "Mario Kart World"
+      },
+      {
+        "contains": "Donkey Kong Bananza"
+      },
+      {
+        "contains": "Super Mario Bros. Wonder"
+      },
+      {
+        "contains": "Kirby and the Forgotten Land"
+      },
+      {
+        "contains": "Super Mario Party Jamboree"
+      },
+      {
+        "contains": "Pokémon Pokopia"
+      },
+      {
+        "contains": "Animal Crossing"
+      },
+      {
+        "contains": "Mario Kart 8 Deluxe"
+      },
+      {
+        "contains": "Pikmin 4"
+      },
+      {
+        "contains": "Nintendo Switch Sports"
+      }
+    ]
+  },
   "skip_regex": "amiibo|guide book|strategiguide|soundtrack|\\bvinyl\\b|code in a box|nedlastingskode|gavekort",
   "metacritic_slugs": {},
   "notes": {

@@ -39,3 +39,4 @@ Du får bare varsel én gang per butikk og pris – nytt varsel kommer først hv
 - `spill_config.json`: maks alder, antall Switch-sider, Metacritic-slug-overstyringer og korte notater (lesing/samspill) per spill.
 - Data: `data/spill/products.json`, `data/spill/history.json`, `data/spill/metacritic.json` (hurtiglager, sjekkes på nytt etter 7/30 dager).
 - Kjører i egen workflow (`.github/workflows/spill.yml`, «Oppdater spillpriser») hver tredje time, uavhengig av TV-prisene.
+- **Spillvarsler:** `alerts` i `spill_config.json`. Varsel (GitHub-issue med etiketten `spillvarsel` → e-post) når et overvåket spill har laveste pris siste 60 d og minst `min_discount` under vanlig pris (median siste 60 d) hos en av standardbutikkene med lager, eller er under `max_price` for et spill i `watch`. Overvåket = topp `top_rank` på Prisjakt med Metacritic ≥ `min_metacritic`, pluss alle i `watch`.

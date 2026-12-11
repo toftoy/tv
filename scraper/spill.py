@@ -303,6 +303,123 @@ def main():
     save("history.json", history)
     save("metacritic.json", mc)
     print(f"Ferdig: {len(out)} spill, {fails} feil", flush=True)
+    alerts(out, history)
+
+
+# ---------- Prisvarsler (GitHub-issue med etiketten «spillvarsel» → e-post) ----------
+def typical(series, days=60):
+    """Median av daglig laveste markedspris siste `days` dager (trinnvis serie)."""
+    s = sorted(bf_model.clean([x for x in series if x[1]]), key=lambda x: x[0])
+    if not s:
+        return None
+    vals, i, cur = [], 0, None
+    for d in range(days, 0, -1):
+        day = (NOW - dt.timedelta(days=d)).date().isoformat()
+        while i < len(s) and s[i][0][:10] <= day:
+            cur = s[i][1]
+            i += 1
+        if cur is not None:
+            vals.append(cur)
+    vals.sort()
+    return vals[len(vals) // 2] if vals else None
+
+
+def watched(p, a):
+    """Spill som overvåkes: populære barnespill (etter Prisjakt-rangering og karakter) + egen ønskeliste."""
+    t = p["title"].lower()
+    for w in a.get("watch", []):
+        if w["contains"].lower() in t and (not w.get("platform") or w["platform"] == p["platform"]):
+            return w
+    score = (p.get("meta") or {}).get("score")
+    if p["rank"] <= a.get("top_rank", 60) and (score is None or score >= a.get("min_metacritic", 75)):
+        return {}
+    return None
+
+
+def alerts(products, history):
+    a = CFG.get("alerts", {})
+    if not a.get("enabled", True):
+        return
+    first_run = not os.path.exists(os.path.join(DATA, "alert_state.json"))
+    old = load("alert_state.json", {})
+    state = dict(old)
+    shops = a.get("shops") or CFG.get("default_shops") or list(CFG["shops"])
+    hits = []
+    for p in products:
+        w = watched(p, a)
+        if w is None:
+            continue
+        offers = [o for s, o in p["shops"].items() if s in shops and o.get("stock") == "InStock"]
+        if not offers:
+            continue
+        o = min(offers, key=lambda x: x["price"])
+        price, k = o["price"], str(p["id"])
+        last = state.get(k)
+        if last is not None and price > last * 1.03:
+            state.pop(k)  # prisen har steget igjen: nytt varsel neste gang den faller
+            last = None
+        if last is not None and price >= last * 0.98:
+            continue  # allerede varslet om denne prisen (eller nesten like lav)
+        why = []
+        if w.get("max_price") and price <= w["max_price"]:
+            why.append(f"under grensen din på {w['max_price']} kr")
+        l60 = (p.get("low60") or {}).get("price")
+        typ = typical((history.get(k) or {}).get("market", []))
+        if l60 and typ and price <= l60 and price <= typ * (1 - a.get("min_discount", 0.08)):
+            why.append(f"laveste pris siste 60 dager, {round((1 - price / typ) * 100)} % under vanlig pris ({typ:.0f} kr)")
+        if why:
+            state[k] = price
+            hits.append((p, o, why, typ))
+    save("alert_state.json", state)
+    if not hits:
+        print("Ingen nye spillvarsler", flush=True)
+        return
+    if first_run and not a.get("alert_on_first_run", True):
+        print(f"Første kjøring: {len(hits)} treff registrert uten varsel", flush=True)
+        return
+    body = ["Nye tilbud fra spill-prisvakta (barnespill, PEGI ≤ 12):\n"]
+    for p, o, why, typ in sorted(hits, key=lambda x: x[0]["rank"]):
+        n = p.get("notes") or {}
+        meta = f", Metacritic {p['meta']['score']}" if p.get("meta") else ""
+        before = f" (førpris {o['before']} kr)" if o.get("before") else ""
+        mem = " – medlemspris" if o.get("member") else ""
+        body.append(f"- **{p['title']}** ({p['platform']}, PEGI {p['age'] or '?'}{meta}) – {o['shop']}: "
+                    f"**{o['price']} kr**{before}{mem}  \n  {'; '.join(why)}. "
+                    (f"[Til butikken]({o['url']}) · " if o['url'] != p['url'] else "") + f"[Prisjakt]({p['url']})")
+    site = a.get("site_url")
+    if site:
+        body.append(f"\nOversikt: {site}")
+    text = "\n".join(body)
+    print(text, flush=True)
+    try:
+        create_issue(f"Spilltilbud {TODAY}: {len(hits)} spill", text)
+    except Exception as e:  # ikke levert: prøv igjen neste kjøring
+        print("Klarte ikke opprette varsel:", e, flush=True)
+        save("alert_state.json", old)
+
+
+def gh(method, path, data=None):
+    token, repo = os.environ["GITHUB_TOKEN"], os.environ["GITHUB_REPOSITORY"]
+    req = urllib.request.Request(f"https://api.github.com/repos/{repo}{path}", method=method,
+                                 data=json.dumps(data).encode() if data is not None else None,
+                                 headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.load(r)
+
+
+def create_issue(title, body):
+    if not os.environ.get("GITHUB_TOKEN") or not os.environ.get("GITHUB_REPOSITORY"):
+        print("(Ikke i GitHub Actions – oppretter ikke issue)")
+        return
+    owner = os.environ["GITHUB_REPOSITORY"].split("/")[0]
+    new = gh("POST", "/issues", {"title": title, "body": body + f"\n\n@{owner}", "labels": ["spillvarsel"]})
+    print("Opprettet issue:", new.get("html_url"))
+    try:  # lukk eldre spillvarsler
+        for old in gh("GET", "/issues?labels=spillvarsel&state=open&per_page=50"):
+            if old["number"] != new["number"]:
+                gh("PATCH", f"/issues/{old['number']}", {"state": "closed", "state_reason": "completed"})
+    except Exception as e:
+        print("Klarte ikke lukke gamle varsler:", e, flush=True)
 
 
 if __name__ == "__main__":
