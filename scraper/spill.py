@@ -303,7 +303,11 @@ def main():
     save("history.json", history)
     save("metacritic.json", mc)
     print(f"Ferdig: {len(out)} spill, {fails} feil", flush=True)
-    alerts(out, history)
+    try:
+        alerts(out, history)
+    except Exception:  # en feil i varslingen skal ikke stoppe lagring av prisene
+        import traceback
+        traceback.print_exc()
 
 
 # ---------- Prisvarsler (GitHub-issue med etiketten «spillvarsel» → e-post) ----------
@@ -385,7 +389,7 @@ def alerts(products, history):
         mem = " – medlemspris" if o.get("member") else ""
         body.append(f"- **{p['title']}** ({p['platform']}, PEGI {p['age'] or '?'}{meta}) – {o['shop']}: "
                     f"**{o['price']} kr**{before}{mem}  \n  {'; '.join(why)}. "
-                    (f"[Til butikken]({o['url']}) · " if o['url'] != p['url'] else "") + f"[Prisjakt]({p['url']})")
+                    + (f"[Til butikken]({o['url']}) · " if o['url'] != p['url'] else "") + f"[Prisjakt]({p['url']})")
     site = a.get("site_url")
     if site:
         body.append(f"\nOversikt: {site}")
