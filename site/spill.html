@@ -63,18 +63,57 @@ a{color:var(--s1)}a.plain{color:inherit;text-decoration:none}a.plain:hover{text-
 #tip{position:fixed;pointer-events:none;z-index:50;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-width:280px}
 .star{cursor:pointer;font-size:16px;color:var(--muted);background:none;border:0;padding:0 2px}
 .star.on{color:#eab308}
+[hidden]{display:none!important}
 .camp{background:var(--warnbg);border:1px solid var(--warn);border-radius:12px;padding:10px 14px;margin-bottom:12px}
 .camp b.t{color:var(--warn)}
 .camptag{display:inline-block;font-size:11px;font-weight:700;padding:0 5px;border-radius:4px;background:var(--warn);color:var(--card);white-space:nowrap}
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.toolbar input[type=search]{flex:1 1 200px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
+.toolbar select,.toolbar button{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
+#f-toggle{display:none;cursor:pointer}
+#cards{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0;cursor:pointer}
+.card.open{grid-column:1/-1;cursor:default}
+.c-top{display:grid;grid-template-columns:auto 56px 1fr;gap:8px 10px;align-items:start}
+.c-top .thumb{width:56px;height:56px}
+.c-title{font-weight:700;line-height:1.25}
+.c-badges{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin-top:4px}
+.c-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:8px}
+.c-price .big{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.c-shops{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.c-shops a{font-size:12px;padding:2px 7px;border-radius:999px;background:var(--chip);color:var(--fg);text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.c-shops a.best{background:var(--goodbg);color:var(--good);font-weight:700}
+.c-shops a.oos{opacity:.55}
+.c-low{margin-top:6px}
+.card .dgrid{margin-top:10px;grid-template-columns:1fr}
+.card .dgrid>img{display:none}
+.camp details{margin-top:4px}.camp summary{cursor:pointer;color:var(--warn);font-weight:600}
+.l-short{display:none}
+@media (max-width:1000px){
+  .tablewrap,#tab-list>p.small{display:none}
+  #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+  #f-toggle{display:inline-block}
+  .filters{display:none}
+  .filters.open{display:flex}
+  header,main{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+  h1{font-size:19px}
+  nav.tabs button{padding:5px 10px}
+  .camp{font-size:13px}
+  .l-long{display:none}.l-short{display:inline}
+}
+@media (max-width:420px){.c-price .big{font-size:20px}}
 </style>
 </head>
 <body>
 <header>
   <h1>Spill-prisvakt · Nintendo Switch 2</h1>
   <div class="muted" id="meta">Laster …</div>
-  <nav class="tabs"><button data-tab="list" class="on">Priser</button><button data-tab="plots">Plott</button><button data-tab="guide">Gaveguide 7–11 år</button><button data-tab="help">Slik leser du tabellen</button></nav>
+  <nav class="tabs"><button data-tab="list" class="on">Priser</button><button data-tab="plots">Plott</button><button data-tab="guide"><span class="l-long">Gaveguide 7–11 år</span><span class="l-short">Gaveguide</span></button><button data-tab="help"><span class="l-long">Slik leser du tabellen</span><span class="l-short">Hjelp</span></button></nav>
 </header>
 <main>
+  <div class="toolbar" id="toolbar"><input type="search" id="f-q" placeholder="Søk, f.eks. Mario, Kirby">
+    <select id="f-sort" aria-label="Sorter"><option value="rank">Mest populære</option><option value="best">Billigst</option><option value="verdict">Best tilbud (vs 60 d)</option><option value="meta">Best anmeldt</option><option value="title">Navn</option></select>
+    <button id="f-toggle" type="button" aria-expanded="false">Filtre</button></div>
   <div class="filters" id="filters">
     <div class="group"><b>Butikk</b><span id="f-shop"></span></div>
     <div class="group"><b>Plattform</b><span id="f-plat"></span></div>
@@ -83,7 +122,6 @@ a{color:var(--s1)}a.plain{color:inherit;text-decoration:none}a.plain:hover{text-
     <div class="group"><label><input type="checkbox" id="f-mp"> Bare lokal flerspiller</label></div>
     <div class="group"><label><input type="checkbox" id="f-low"> Bare ekte lavpris (≤ laveste 60 d)</label></div>
     <div class="group"><label><input type="checkbox" id="f-star"> Bare ønskeliste ★</label></div>
-    <div class="group"><input type="search" id="f-q" placeholder="Søk, f.eks. Mario, Kirby"></div>
   </div>
 <div id="camp" class="camp" hidden></div>
 <section id="tab-list">
@@ -96,6 +134,7 @@ a{color:var(--s1)}a.plain{color:inherit;text-decoration:none}a.plain:hover{text-
     </tr></thead>
     <tbody id="tb"></tbody>
   </table></div>
+  <div id="cards"></div>
   <p class="muted small">«Billigst valgt» = laveste pris blant butikkene du har valgt i filteret, helst med spillet på lager. «Lav x d» = laveste pris i markedet <em>før i dag</em>. Klikk en rad for detaljer, prisgraf og butikklenker.</p>
 </section>
 <section id="tab-plots" hidden><div class="plots">
@@ -172,8 +211,8 @@ function campBanner(){
   if(!act.length){el.hidden=true;return}
   el.hidden=false;
   el.innerHTML=act.map(c=>`<div><b class="t">${esc(c.label)} hos ${esc(c.shop)}: ${Math.round(c.discount*100)} % rabatt ${dm(c.from)}–${dm(c.to)}</b> (t.o.m. ${["søndag","mandag","tirsdag","onsdag","torsdag","fredag","lørdag"][new Date(c.to+"T12:00").getDay()]})<br>
-   <span class="small">${esc(c.who)} ${esc(c.terms)} <a href="${esc(c.source)}" target="_blank" rel="noopener">Vilkår hos DNB</a></span></div>`).join("")
-   +`<label class="small" style="display:inline-block;margin-top:6px"><input type="checkbox" id="f-camp" ${useCamp()?"checked":""}> Regn med kampanjeprisen i tabellen, «Billigst valgt» og plottene</label>`;
+   <span class="small">${esc(c.who)}</span><details class="small"><summary>Vilkår og unntak</summary>${esc(c.terms)} <a href="${esc(c.source)}" target="_blank" rel="noopener">Vilkår hos DNB</a></details></div>`).join("")
+   +`<label class="small" style="display:inline-block;margin-top:6px"><input type="checkbox" id="f-camp" ${useCamp()?"checked":""}> Regn med kampanjeprisen (merket ✦ på mobil)</label>`;
   document.getElementById("f-camp").onchange=e=>{st.camp=e.target.checked;save();render()};
 }
 function recalc(){
@@ -192,6 +231,13 @@ function headers(){
   thr.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const k=th.dataset.k;sortDir=sortK===k?-sortDir:(["meta"].includes(k)?-1:1);sortK=k;render()});
 }
 function build(){
+  document.getElementById("f-sort").onchange=e=>{[sortK,sortDir]=SORTS[e.target.value];render()};
+  const ft=document.getElementById("f-toggle"),fl=document.getElementById("filters");
+  const nAct=()=>(st.low?1:0)+(st.mp?1:0)+(st.staronly?1:0)+(st.genre?1:0)+(st.ages&&st.ages.length<4?1:0)+(st.plats&&st.plats.length<2?1:0);
+  const lbl=()=>{const n=nAct();ft.textContent=(fl.classList.contains("open")?"Skjul filtre":"Filtre")+(n?` (${n})`:"")};
+  ft.onclick=()=>{fl.classList.toggle("open");ft.setAttribute("aria-expanded",fl.classList.contains("open"));lbl()};
+  fl.addEventListener("change",lbl);lbl();
+  MQ.addEventListener("change",()=>render());
   if(!st.shops||!st.shops.some(s=>ALLSHOPS.includes(s)))st.shops=[...window.DEFSHOPS];
   document.getElementById("f-shop").innerHTML=ALLSHOPS.map(s=>`<label class="chip"><input type="checkbox" value="${esc(s)}" ${st.shops.includes(s)?"checked":""}> ${esc(s)}</label>`).join("");
   document.getElementById("f-shop").onchange=()=>{st.shops=[...document.querySelectorAll("#f-shop input:checked")].map(i=>i.value);save();render()};
@@ -233,6 +279,30 @@ function filtered(){
   return DATA.filter(g=>st.plats.includes(g.platform)&&st.ages.includes(g.age==null?0:g.age<=3?3:g.age<=7?7:12)
     &&(!st.genre||(g.genre||[]).includes(st.genre))&&(!q||(g.name+" "+(g.series||"")+" "+(g.publisher||"")).toLowerCase().includes(q))
     &&(!st.low||g.verdict<=0.001)&&(!st.mp||g.local_mp)&&(!st.staronly||st.stars.includes(g.key)))}
+// ---------- Kortvisning for mobil/smale skjermer ----------
+const MQ=window.matchMedia("(max-width:1000px)");
+function renderCards(gs){
+  const el=document.getElementById("cards");
+  if(!MQ.matches){el.innerHTML="";return}
+  document.getElementById("tb").innerHTML="";
+  el.innerHTML=gs.map(g=>{
+    const os=SHOPS.filter(s=>g.shops[s]).map(s=>[s,g.shops[s]]).sort((a,b)=>ep(a[1])-ep(b[1]));
+    const sel=g.sel,c=sel&&ep(sel)!==sel.price&&activeCamp(sel.shop);
+    const chips=os.map(([s,o])=>{const oos=o.stock&&o.stock!=="InStock",cc=ep(o)!==o.price;
+      return `<a class="${ep(o)===g.cheap&&o===sel?"best":""} ${oos?"oos":""}" href="${esc(o.url)}" target="_blank" rel="noopener" ${oos?'title="Ikke på lager"':""}>${esc(s)} ${fmt(ep(o))}${oos?"*":""}${cc?" ✦":""}</a>`}).join("");
+    return `<div class="card ${open.has(g.key)?"open":""}" data-k="${g.key}" id="c-${g.key}">
+     <div class="c-top"><button class="star ${st.stars.includes(g.key)?"on":""}" data-star="${g.key}" aria-label="Ønskeliste">★</button>
+      <img class="thumb" loading="lazy" alt="" src="${esc(g.img||"")}" onerror="this.style.visibility='hidden'">
+      <div><div class="c-title">${esc(g.title)}</div>
+       <div class="c-badges"><span class="plat ${g.platform==="Switch 2"?"s2":""}">${g.platform}</span>${pegi(g.age)}${g.metaS!=null?metaCell(g):""}${verdict(g)}</div></div></div>
+     <div class="c-price">${sel?`<span class="big">${fmt(ep(sel))} kr</span><span>${esc(sel.shop)}${sel.stock&&sel.stock!=="InStock"?' <span class="warn small">ikke på lager</span>':""}</span>${c?`<span class="camptag">${esc(c.short)}</span><s class="small">${fmt(sel.price)}</s>`:""}`:'<span class="muted">Ingen pris hos valgte butikker</span>'}</div>
+     ${chips?`<div class="c-shops">${chips}</div>`:""}
+     <div class="c-low muted small">Laveste 30 d ${fmt(g.low30&&g.low30.price)} · 90 d ${fmt(g.low90&&g.low90.price)} · 365 d ${fmt(g.low365&&g.low365.price)}${g.genre&&g.genre.length?" · "+esc(g.genre.slice(0,2).join(", ")):""}${g.local_mp?" · flere på én konsoll":""}</div>
+     ${open.has(g.key)?detail(g):""}</div>`}).join("")||'<p class="muted">Ingen treff med disse filtrene.</p>';
+  el.querySelectorAll(".card").forEach(cd=>cd.onclick=e=>{if(e.target.closest("[data-star],a,input,label,svg"))return;const k=cd.dataset.k;open.has(k)?open.delete(k):open.add(k);if(!HIST)loadHist();render();if(open.has(k))document.getElementById("c-"+k).scrollIntoView({block:"nearest"})});
+}
+const SORTS={rank:["rank",1],best:["best",1],verdict:["verdict",1],meta:["meta",-1],title:["title",1]};
+function syncSort(){const el=document.getElementById("f-sort");const m=Object.entries(SORTS).find(([,v])=>v[0]===sortK);el.value=m?m[0]:"rank"}
 function render(){
   SHOPS=ALLSHOPS.filter(s=>st.shops.includes(s));campBanner();recalc();headers();
   let gs=filtered();
@@ -246,7 +316,8 @@ function render(){
    <td class="num">${lowCell(g.low30)}</td><td class="num">${lowCell(g.low90)}</td><td class="num">${lowCell(g.low365)}</td><td class="num">${verdict(g)}</td></tr>
    ${open.has(g.key)?`<tr class="detail"><td colspan="${11+SHOPS.length}">${detail(g)}</td></tr>`:""}`).join("")||'<tr><td colspan="20" class="muted">Ingen treff med disse filtrene.</td></tr>';
   tb.querySelectorAll("tr.row").forEach(tr=>tr.onclick=e=>{if(e.target.closest("[data-star],a"))return;const k=tr.dataset.k;open.has(k)?open.delete(k):open.add(k);if(!HIST)loadHist();render()});
-  tb.querySelectorAll("[data-star]").forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.star;st.stars=st.stars.includes(k)?st.stars.filter(x=>x!==k):[...st.stars,k];save();render()});
+  renderCards(gs);syncSort();
+  document.querySelectorAll("[data-star]").forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.star;st.stars=st.stars.includes(k)?st.stars.filter(x=>x!==k):[...st.stars,k];save();render()});
   const nstar=st.stars.length?` · ${st.stars.length} på ønskelisten`:"";
   document.getElementById("meta").textContent=`${gs.length} av ${DATA.length} spill vises (PEGI ≤ 12) · oppdatert ${new Date(window.UPDATED).toLocaleString("nb-NO",{dateStyle:"short",timeStyle:"short"})}${nstar}`;
 }
@@ -256,7 +327,7 @@ function detail(g){
   const alt=others.map(o=>`<div>Finnes også til <b>${o.platform}</b>: ${esc(o.title)} – <b>${fmt(o.cheap)} kr</b> ${o.cheap!=null&&g.cheap!=null?(o.cheap<g.cheap?`<span class="good">(${fmt(g.cheap-o.cheap)} kr billigere)</span>`:`<span class="muted">(${fmt(o.cheap-g.cheap)} kr dyrere)</span>`):""}</div>`).join("");
   const shops=SHOPS.filter(s=>g.shops[s]).map(s=>{const o=g.shops[s];const c=ep(o)!==o.price&&activeCamp(s);return `<div><b>${s}</b>: <a href="${esc(o.url)}" target="_blank" rel="noopener">${fmt(ep(o))} kr</a> ${c?`<span class="camptag">${esc(c.short)}</span> <span class="muted small">(ordinær ${fmt(o.price)} kr)</span> `:""}${linkNote(o,s)}${o.member?" (medlem)":""}${o.before?` <s>${fmt(o.before)}</s>`:""}${o.stock&&o.stock!=="InStock"?' <span class="warn small">ikke på lager</span>':""}<br><span class="muted small">${esc(o.title)}</span></div>`});
   if(g.best&&!SHOPS.includes(g.best.shop))shops.unshift(`<div><b>${esc(g.best.shop)}</b> (billigst på Prisjakt): <a href="${esc(g.best.url)}" target="_blank" rel="noopener">${fmt(g.best.price)} kr</a> ${linkNote(g.best,g.best.shop)}<br><span class="muted small">${esc(g.best.title)}</span></div>`);
-  return `<div class="dgrid"><img loading="lazy" alt="${esc(g.title)}" src="${esc(g.img||"")}" onerror="this.style.display='none'"><div>
+  return `<div class="dgrid"><img loading="lazy" alt="${esc(g.title)}" src="${esc(g.img||"")}" onerror="this.style.visibility='hidden'"><div>
    <h3 style="margin:0 0 4px"><a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.name)}</a></h3>
    <div class="muted small">${esc(g.publisher||"")}${g.year?" · "+esc(g.year):""}${g.series?" · serie: "+esc(g.series):""} · ${g.n_offers} tilbud på Prisjakt${g.user_rating?` · brukere ${(+g.user_rating).toFixed(1)}/5 (${g.user_count})`:""}${g.meta?` · <a href="${esc(g.meta.url)}" target="_blank" rel="noopener">Metacritic ${g.meta.score}</a>${g.meta.count?` (${g.meta.count} anm.)`:""}`:""}</div>
    ${n.tekst?`<p style="margin:8px 0">${esc(n.tekst)}</p>`:""}
@@ -287,7 +358,7 @@ function chart(g){
 const tip=()=>document.getElementById("tip");
 function showTip(e,html){const t=tip();t.innerHTML=html;t.hidden=false;const r=t.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;t.style.left=Math.max(8,x)+"px";t.style.top=Math.max(8,y)+"px"}
 function hideTip(){tip().hidden=true}
-function gotoRow(key){open.add(key);document.querySelector('[data-tab=list]').click();if(!HIST)loadHist();render();const el=document.getElementById("r-"+key);if(el)el.scrollIntoView({block:"center"})}
+function gotoRow(key){open.add(key);document.querySelector('[data-tab=list]').click();if(!HIST)loadHist();render();const el=document.getElementById((MQ.matches?"c-":"r-")+key);if(el)el.scrollIntoView({block:"center"})}
 function bindPts(svg,map){svg.querySelectorAll("[data-i]").forEach(c=>{const d=map[+c.dataset.i];c.onmouseenter=c.onmousemove=e=>showTip(e,d.tip);c.onmouseleave=hideTip;c.onclick=()=>{hideTip();gotoRow(d.key)}})}
 const CAT=[[3,"PEGI 3","var(--s3)"],[7,"PEGI 7","var(--s1)"],[12,"PEGI 12","var(--s2)"]];
 const catOf=g=>g.age==null||g.age<=3?0:g.age<=7?1:2;
@@ -334,7 +405,7 @@ function drawPlots(gs){
   el2.innerHTML=s2+"</svg>";bindPts(el2.querySelector("svg"),map2);
 }
 async function loadHist(){try{HIST=await (await fetch("data/spill/history.json")).json()}catch(e){HIST={}}render()}
-document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on",x===b));for(const t of["list","plots","guide","help"])document.getElementById("tab-"+t).hidden=t!==b.dataset.tab;document.getElementById("filters").hidden=!["list","plots"].includes(b.dataset.tab);if(b.dataset.tab==="plots")render()});
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav.tabs button").forEach(x=>x.classList.toggle("on",x===b));for(const t of["list","plots","guide","help"])document.getElementById("tab-"+t).hidden=t!==b.dataset.tab;document.getElementById("filters").hidden=document.getElementById("toolbar").hidden=!["list","plots"].includes(b.dataset.tab);if(b.dataset.tab==="plots")render()});
 (async()=>{
   try{const d=await (await fetch("data/spill/products.json")).json();DATA=d.products;window.UPDATED=d.updated;ALLSHOPS=d.shops||["Elkjøp","Power","Komplett"];window.DEFSHOPS=d.default_shops||ALLSHOPS;CAMPS=d.campaigns||[];window.START=d.shop_history_since}catch(e){document.getElementById("meta").textContent="Klarte ikke laste data.";return}
   prep();build();render();
